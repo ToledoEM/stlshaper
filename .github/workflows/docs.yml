@@ -49,11 +49,11 @@ jobs:
       # main.js load at runtime, plus the example settings files.
       - name: Add the app to the site root
         run: |
-          cp index.html main.js worker.js JustBones617_0_resaved_1_NIH3D.stl site/
+          cp index.html main.js worker.js i18n.js JustBones617_0_resaved_1_NIH3D.stl site/
           cp -R libraries site/
           mkdir -p site/stl
           cp -R stl/settings_examples site/stl/
-          for f in index.html main.js worker.js libraries/FileSaver.min.js \
+          for f in index.html main.js worker.js i18n.js libraries/FileSaver.min.js \
                    JustBones617_0_resaved_1_NIH3D.stl documentation/index.html; do
             test -s "site/$f" || { echo "::error::site/$f missing"; exit 1; }
           done
