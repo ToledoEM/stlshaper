@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import * as M from "../main.js";
-import { mountIndexHtml, setInput, setChange, selectType } from "./dom.js";
+import { mountIndexHtml, setInput, setChange } from "./dom.js";
 import { boxVertices, geomFrom } from "./helpers.js";
 
 // The control bindings: every slider, select, checkbox and textarea must write

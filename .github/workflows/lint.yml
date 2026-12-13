@@ -24,8 +24,5 @@ jobs:
 
       - run: npm ci
 
-      # Advisory until the existing findings in main.js, worker.js and tests/
-      # are fixed; then drop continue-on-error.
       - name: Lint
-        continue-on-error: true
         run: npm run lint

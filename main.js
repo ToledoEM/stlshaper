@@ -66,9 +66,9 @@ class LocalSTLLoader {
     const vertices = [];
     const normals = [];
     const facetPattern =
-      /facet\s+normal\s+([+\-\deE\.]+)\s+([+\-\deE\.]+)\s+([+\-\deE\.]+)\s+outer loop([\s\S]*?)endloop\s+endfacet/g;
+      /facet\s+normal\s+([+\-\deE.]+)\s+([+\-\deE.]+)\s+([+\-\deE.]+)\s+outer loop([\s\S]*?)endloop\s+endfacet/g;
     const vertexPattern =
-      /vertex\s+([+\-\deE\.]+)\s+([+\-\deE\.]+)\s+([+\-\deE\.]+)/g;
+      /vertex\s+([+\-\deE.]+)\s+([+\-\deE.]+)\s+([+\-\deE.]+)/g;
     let facetMatch;
     while ((facetMatch = facetPattern.exec(data)) !== null) {
       const nx = parseFloat(facetMatch[1]);
@@ -3445,7 +3445,7 @@ function rippleShape(geom, params) {
 
     for (let i = 0; i < arr.length; i += 3) {
       const x = arr[i], y = arr[i + 1], z = arr[i + 2];
-      let r = 0;
+      let r;
       if (axis === "x") {
         r = Math.sqrt((y - center.y) ** 2 + (z - center.z) ** 2);
         arr[i] = x + Math.sin(r * frequency) * amplitude;
