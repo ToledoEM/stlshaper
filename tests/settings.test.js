@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import fs from "fs";
 import path from "path";
 import * as M from "../main.js";
-import { mountIndexHtml, setInput, setChange } from "./dom.js";
+import { mountIndexHtml } from "./dom.js";
 
 // Settings import/export and the UI synchronisation that follows it. The C4
 // defect lived here: spherize and persp had no syncSettingsUI branch, so

@@ -2,7 +2,7 @@ import js from '@eslint/js'
 import globals from 'globals'
 
 export default [
-  { ignores: ['libraries/', 'site/', '_site/', 'documentation_files/','coverage/', 'node_modules/'] },
+  { ignores: ['libraries/', 'site/', '_site/', 'documentation_files/','coverage/', 'node_modules/', '.venv/'] },
   js.configs.recommended,
   {
     // Three.js and FileSaver are loaded as classic scripts in index.html.

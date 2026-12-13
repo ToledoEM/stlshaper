@@ -330,7 +330,7 @@ function rippleShape(vertices, params, bbox) {
   for (const axis of axes) {
     for (let i = 0; i < vertices.length; i += 3) {
       const x = vertices[i], y = vertices[i + 1], z = vertices[i + 2];
-      let r = 0;
+      let r;
       if (axis === "x") {
         r = Math.sqrt((y - center.y) ** 2 + (z - center.z) ** 2);
         vertices[i] = x + Math.sin(r * frequency) * amplitude;

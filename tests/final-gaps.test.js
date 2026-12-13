@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as M from "../main.js";
 import { mountIndexHtml, selectType } from "./dom.js";
-import { boxVertices, cloud, geomFrom, allFinite } from "./helpers.js";
+import { boxVertices, geomFrom } from "./helpers.js";
 
 const THREE = globalThis.THREE;
 

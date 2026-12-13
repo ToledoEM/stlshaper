@@ -121,7 +121,6 @@ endsolid s`;
   });
 
   it("loads through THREE.FileLoader", () => {
-    const geometry = geomFrom(TRI);
     const onLoad = vi.fn();
     const spy = vi
       .spyOn(THREE.FileLoader.prototype, "load")

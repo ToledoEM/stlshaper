@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { handleMessage } from "../worker.js";
 import { makeBBox, cloud } from "./helpers.js";
 
