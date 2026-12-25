@@ -5,7 +5,7 @@ hide:
 
 # STLShaper 
 
-*Version: 0.9.1*
+*Version: 0.9.2*
 
 ![A Sine Falcon Millennium](img/MF_ripple_deformed.png){ width="800" }
 
@@ -48,6 +48,7 @@ STLShaper loads STL files and applies mathematical deformations in real time: no
 -   **Import/Export Settings**: Reuse deformation presets across STLs; exported settings include preprocess parameters.
 -   **Stats HUD**: Displays vertex/triangle counts and deformation time.
 -   **Export**: Exports the deformed model as an STL file.
+-   **Export to Slicer**: Opens the deformed model in PrusaSlicer, OrcaSlicer or PreForm (3.66 or later). The model is first uploaded to Prusa's servers, which give the slicer a download link that lasts 30 minutes. Files up to 100 MB.
 
 ## Deformation Examples
 
@@ -123,7 +124,7 @@ The vanishing-point projection is applied directly to mesh vertices. It moves th
 3.  **Adjust Parameters:** Use the sliders and inputs to control the deformation parameters. IDW parameters adapt automatically to model size.
 4.  **Generate Deformation:** Click the "Generate Deformation" button.
 5.  **Visualize:** The deformed model will be displayed in the 3D view.
-6.  **Export (Optional):** Click the "Export Current STL" button to save the deformed model as an STL file.
+6.  **Export (Optional):** Click the "Export Current STL" button to save the deformed model as an STL file. To open it in a slicer instead, use the "Export to slicer" menu.
 
 ## Controls
 
@@ -164,6 +165,7 @@ Settings files saved before the Type control existed load as White Noise, so old
 -   **Global Scale:** Overall deformation scaling (adaptive range by model size)
 -   **Generate Deformation:** Apply the deformation.
 -   **Export Current STL:** Export the deformed model.
+-   **Export to slicer:** Upload the deformed model to Prusa's servers and open it in PrusaSlicer, OrcaSlicer or PreForm. Entries depend on your system: PreForm is not offered on Linux, and the button is hidden on phones and tablets.
 
 ### Perspective Distortion Controls
 
@@ -219,6 +221,12 @@ Exports name themselves after the whole recipe, so a noise-then-twist chain save
 -   Some STLs may require normal regeneration to avoid black/incorrect shading (handled in recent builds).
 
 ## Changelog
+
+### 0.9.2 (2026-12-25)
+
+-   Added an Export to slicer menu that opens the deformed model in PrusaSlicer, OrcaSlicer or PreForm, by way of a temporary upload to Prusa's servers
+-   Added interface languages: English, Spanish, Simplified Chinese, German, French, Japanese and Korean
+-   Fixed the return to "Ready" after a load or deformation, which depended on the English status text
 
 ### 0.9.1 (2026-11-01)
 

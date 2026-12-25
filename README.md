@@ -2,12 +2,12 @@
 
 [![CI](https://github.com/ToledoEM/stlShaper/actions/workflows/ci.yml/badge.svg)](https://github.com/ToledoEM/stlShaper/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/ToledoEM/stlShaper/branch/main/graph/badge.svg)](https://codecov.io/gh/ToledoEM/stlShaper)
-![Version](https://img.shields.io/badge/version-0.9.1-blue)
+![Version](https://img.shields.io/badge/version-0.9.2-blue)
 ![Three.js](https://img.shields.io/badge/three.js-r121-black)
 ![No Build](https://img.shields.io/badge/build-none-brightgreen)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Version: 0.9.1 (2026-11-01)
+Version: 0.9.2 (2026-12-25)
 
 
 **This is under constant development and may change at any time :-)** 
@@ -45,6 +45,7 @@ STLShaper loads STL files and applies mathematical deformations: noise, sine wav
 - **Preprocess Options**: Optional cleanup before deformation. Decimate keeps a percentage of triangles (faster but less detail), and Vertex Merge collapses near-identical vertices within an epsilon (reduces duplicates and can stabilize deformations). Not required for most models, but helpful for very dense STLs or when you need faster iteration.
 - **Stats HUD**: Displays vertex/triangle counts and deformation time.
 - **Export**: Exports the deformed model as an STL file – save your weird creations!
+- **Export to Slicer**: Opens the deformed model in PrusaSlicer, OrcaSlicer or PreForm (3.66 or later). The model is first uploaded to Prusa's servers, which give the slicer a download link that lasts 30 minutes. Files up to 100 MB.
 
 ## Deformation Examples
 
@@ -130,7 +131,7 @@ You can use STLShaper in either of these ways:
 3.  **Adjust Parameters:** Use the sliders and inputs to control the deformation parameters. IDW parameters adapt automatically to model size.
 4.  **Generate Deformation:** Click the "Generate Deformation" button.
 5.  **Visualize:** The deformed model will be displayed in the 3D view. For IDW, red spheres show control point locations.
-6.  **Export (Optional):**  Click the "Export Current STL" button to save the deformed model as an STL file.
+6.  **Export (Optional):**  Click the "Export Current STL" button to save the deformed model as an STL file. To open it in a slicer instead, use the "Export to slicer" menu.
 
 ## Controls
 
@@ -162,6 +163,7 @@ You can use STLShaper in either of these ways:
 
 *   **Generate Deformation:** Apply the deformation.
 *   **Export Current STL:** Export the deformed model.
+*   **Export to slicer:** Upload the deformed model to Prusa's servers and open it in PrusaSlicer, OrcaSlicer or PreForm. Entries depend on your system: PreForm is not offered on Linux, and the button is hidden on phones and tablets.
 
 ### Chain Bar
 
