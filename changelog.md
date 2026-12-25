@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 ### Added
+- *Export to slicer* menu in the top bar, between *Export STL* and *Export Settings*. It opens the deformed model in PrusaSlicer, OrcaSlicer or PreForm (3.66 or later). The model is uploaded to Prusa's servers, which give the slicer a link that lasts 30 minutes; nothing is uploaded unless a slicer is chosen. The limit is 100 MB. PreForm is not offered on Linux, and the button is hidden on phones and tablets.
 - Interface languages: English, Spanish, Simplified Chinese, German, French, Japanese and Korean. A dropdown with a translate icon sits in the top bar, left of the theme toggle. English is the default; the choice is saved in the browser and restored on the next visit.
 - Everything the interface shows is translated: top bar, deformation panel, sliders and options, chain bar, scale prompt, welcome dialog, and the status and stats messages. Switching language also redraws the current status line, stats and chain slots.
 - Technical terms (deformation and parameter names) are translated only where the term was found in an established localized source, mainly Blender's official translations and manual, and Wikipedia. Terms with no source, or an ambiguous one, stay in English, as do proper names such as IDW Shepard, Perlin and Menger Sponge. `i18n.js` lists the sources and the terms kept in English.

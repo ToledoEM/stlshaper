@@ -1229,6 +1229,8 @@ const statusDisplay = {
         originalGeometry && activeDeformedGeometry()
       );
 
+    setSlicerExportEnabled(originalGeometry && activeDeformedGeometry());
+
     if (transient) {
       setTimeout(() => showStatus(readyMessage()), 3000);
     }
@@ -1237,6 +1239,7 @@ const statusDisplay = {
     showStatus(message, true);
     if (processBtn) processBtn.disabled = true;
     if (exportBtn) exportBtn.disabled = true;
+    setSlicerExportEnabled(false);
   },
 };
 
@@ -1463,6 +1466,7 @@ function setupListeners() {
         statusDisplay.update(msg("status.loaded"), false, { transient: true });
         // Export button remains disabled until deformation is performed
         exportBtn.disabled = true;
+        setSlicerExportEnabled(false);
       } catch (error) {
         console.error("Error:", error);
         statusDisplay.error(msg("status.parseError"));
@@ -1556,6 +1560,9 @@ function setupListeners() {
   // Export Button
   exportBtn.onclick = exportSTL;
 
+  // Export to slicer menu
+  setupSlicerMenu();
+
   // Export Settings Button
   document.getElementById("exportSettingsBtn").onclick = exportSettings;
 
@@ -1625,6 +1632,7 @@ function clearModelAndUI() {
   if (exportBtn) exportBtn.disabled = true;
   const exportSettingsBtn = document.getElementById("exportSettingsBtn");
   if (exportSettingsBtn) exportSettingsBtn.disabled = true;
+  setSlicerExportEnabled(false);
   const fileInput = document.getElementById("fileInput");
   if (fileInput) fileInput.value = "";
   renderChainBar();
@@ -1665,6 +1673,7 @@ function loadDefaultSTL() {
         if (exportBtn) exportBtn.disabled = true;
         const exportSettingsBtn = document.getElementById("exportSettingsBtn");
         if (exportSettingsBtn) exportSettingsBtn.disabled = true;
+        setSlicerExportEnabled(false);
       } catch (err) {
         console.error("Default STL post-load error:", err);
         statusDisplay.error(msg("status.defaultError"));
@@ -1677,6 +1686,7 @@ function loadDefaultSTL() {
       // Keep buttons disabled until user loads a file
       if (processBtn) processBtn.disabled = true;
       if (exportBtn) exportBtn.disabled = true;
+      setSlicerExportEnabled(false);
     },
   );
 }
@@ -2769,29 +2779,204 @@ function updateControlPointVisualization() {
   }
 }
 
+// Name of the current result. A chain result is named for the whole recipe,
+// not the selected radio.
+function currentExportName() {
+  return chainResult ? chainDescription() : currentModelKey;
+}
+
+// Binary STL of the given geometry, with the file name it should carry.
+function buildExportSTL(activeModel) {
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(activeModel));
+  return {
+    fileName: `${currentExportName()}_deformed.stl`,
+    stlData: createSTLExporter().parse(scene, { binary: true }),
+  };
+}
+
 function exportSTL() {
   const activeModel = activeDeformedGeometry();
   if (!activeModel) {
     statusDisplay.error(msg("status.noExport"));
     return;
   }
-  // A chain result is named for the whole recipe, not the selected radio.
-  const exportName = chainResult ? chainDescription() : currentModelKey;
-  statusDisplay.update(msg("status.exporting", { name: exportName }), true);
+  statusDisplay.update(msg("status.exporting", { name: currentExportName() }), true);
   try {
-    const scene = new THREE.Scene();
-    const mesh = new THREE.Mesh(activeModel);
-    scene.add(mesh);
-    const exporter = createSTLExporter();
-    const stlData = exporter.parse(scene, { binary: true });
-
+    const { fileName, stlData } = buildExportSTL(activeModel);
     const blob = new Blob([stlData], { type: "application/octet-stream" });
-    saveAs(blob, `${exportName}_deformed.stl`);
+    saveAs(blob, fileName);
 
-    statusDisplay.update(msg("status.exported", { file: `${exportName}_deformed.stl` }), false);
+    statusDisplay.update(msg("status.exported", { file: fileName }), false);
   } catch (e) {
     console.error("STL Export Error:", e);
     statusDisplay.error(msg("status.exportFailed"));
+  }
+}
+
+// --- Export to slicer ---
+// Desktop slicers open a model from an HTTPS address, and this app has no
+// server. Prusa's import endpoint stores the file for 30 minutes and returns
+// that address: https://slicer.printables.com/developers/import
+const SLICER_UPLOAD_URL = "https://slicer.printables.com/import";
+const SLICER_FILE_PREFIX = "https://slicer.printables.com/";
+const SLICER_MAX_BYTES = 100 * 1000 * 1000;
+
+// link() turns the endpoint's reply into the address that launches the slicer.
+const SLICERS = [
+  {
+    key: "prusaslicer",
+    name: "PrusaSlicer",
+    platforms: ["mac", "windows", "linux"],
+    link: (reply) => reply.prusaslicer_url,
+  },
+  {
+    key: "orcaslicer",
+    name: "OrcaSlicer",
+    platforms: ["mac", "windows", "linux"],
+    link: (reply) => `orcaslicer://open?file=${encodeURIComponent(reply.file_url)}`,
+  },
+  {
+    // Needs PreForm 3.66+:
+    // https://developer.formlabs.com/guides/open-in-preform-links/
+    key: "preform",
+    name: "PreForm",
+    platforms: ["mac", "windows"],
+    link: (reply) => `preform://open?file=${encodeURIComponent(reply.file_url)}`,
+  },
+];
+
+let slicerUploadRunning = false;
+
+function desktopPlatform() {
+  const ua = navigator.userAgent;
+  if (/Android|iPhone|iPad|iPod/i.test(ua)) return null;
+  // iPadOS reports itself as Macintosh; only the touch points give it away.
+  if (/Macintosh/.test(ua)) return navigator.maxTouchPoints > 1 ? null : "mac";
+  return /Windows/.test(ua) ? "windows" : "linux";
+}
+
+function availableSlicers() {
+  const platform = desktopPlatform();
+  return SLICERS.filter((slicer) => slicer.platforms.includes(platform));
+}
+
+function setSlicerExportEnabled(enabled) {
+  const button = document.getElementById("exportSlicerBtn");
+  if (!button) return;
+  button.disabled = !enabled;
+  if (!enabled) closeSlicerMenu();
+}
+
+function closeSlicerMenu() {
+  const menu = document.getElementById("slicerMenu");
+  if (!menu) return;
+  menu.hidden = true;
+  document.getElementById("exportSlicerBtn").setAttribute("aria-expanded", "false");
+}
+
+function closeSlicerMenuFromOutside(e) {
+  const picker = document.getElementById("slicerPicker");
+  if (picker && !picker.contains(e.target)) closeSlicerMenu();
+}
+
+function setupSlicerMenu() {
+  const picker = document.getElementById("slicerPicker");
+  if (!picker) return;
+  const button = document.getElementById("exportSlicerBtn");
+  const menu = document.getElementById("slicerMenu");
+
+  const available = availableSlicers().map((slicer) => slicer.key);
+  picker.hidden = available.length === 0;
+  const items = [...menu.querySelectorAll("[data-slicer]")].filter((item) => {
+    item.hidden = !available.includes(item.dataset.slicer);
+    return !item.hidden;
+  });
+
+  button.onclick = () => {
+    if (!menu.hidden) {
+      closeSlicerMenu();
+      return;
+    }
+    menu.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    items[0].focus();
+  };
+
+  for (const item of items) {
+    item.onclick = () => {
+      closeSlicerMenu();
+      button.focus();
+      return sendToSlicer(item.dataset.slicer);
+    };
+  }
+
+  picker.onkeydown = (e) => {
+    if (menu.hidden) return;
+    if (e.key === "Escape") {
+      closeSlicerMenu();
+      button.focus();
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      const index = items.indexOf(document.activeElement);
+      items[(index + step + items.length) % items.length].focus();
+    }
+  };
+
+  // Capture phase: the viewport's camera controls may stop the event.
+  document.addEventListener("pointerdown", closeSlicerMenuFromOutside, true);
+}
+
+async function sendToSlicer(key) {
+  const slicer = SLICERS.find((s) => s.key === key);
+  if (!slicer || slicerUploadRunning) return;
+  const activeModel = activeDeformedGeometry();
+  if (!activeModel) {
+    statusDisplay.error(msg("status.noExport"));
+    return;
+  }
+
+  // Failures below only write the status line. statusDisplay.error() would
+  // also disable the buttons, and the model is still there to retry with.
+  slicerUploadRunning = true;
+  try {
+    const { fileName, stlData } = buildExportSTL(activeModel);
+    if (stlData.byteLength > SLICER_MAX_BYTES) {
+      showStatus(msg("status.slicerTooLarge"), true);
+      return;
+    }
+    showStatus(msg("status.slicerUploading", { name: slicer.name }));
+
+    const form = new FormData();
+    form.append("file", new File([stlData], fileName, { type: "model/stl" }));
+    form.append("file_name", fileName);
+    const response = await fetch(SLICER_UPLOAD_URL, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: form,
+    });
+    if (!response.ok) throw new Error(`Upload failed: HTTP ${response.status}`);
+
+    // The reply is about to be opened as a link, so check where it points.
+    const reply = await response.json();
+    const link = slicer.link(reply);
+    if (
+      !String(reply.file_url).startsWith(SLICER_FILE_PREFIX) ||
+      !String(link).startsWith(`${slicer.key}://`)
+    ) {
+      throw new Error("Unexpected reply from the upload server");
+    }
+
+    const anchor = document.createElement("a");
+    anchor.href = link;
+    anchor.click();
+    showStatus(msg("status.slicerOpening", { name: slicer.name }));
+  } catch (e) {
+    console.error("Export to slicer error:", e);
+    showStatus(msg("status.slicerFailed", { name: slicer.name }), true);
+  } finally {
+    slicerUploadRunning = false;
   }
 }
 
@@ -3793,6 +3978,10 @@ export {
   createSTLExporter,
   parseSTL,
   exportSTL,
+  // Export to slicer
+  SLICERS,
+  availableSlicers,
+  sendToSlicer,
   // Noise
   simpleHash,
   noise,

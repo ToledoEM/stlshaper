@@ -95,6 +95,41 @@
                 cursor: not-allowed;
             }
 
+            #slicerPicker {
+                position: relative;
+            }
+
+            #slicerMenu {
+                position: absolute;
+                top: calc(100% + 4px);
+                left: 0;
+                min-width: 100%;
+                box-sizing: border-box;
+                padding: 4px;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                background: var(--bg-ui);
+                border: 1px solid var(--border);
+                border-radius: 4px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            }
+
+            #slicerPicker[hidden],
+            #slicerMenu[hidden],
+            #slicerMenu [hidden] {
+                display: none;
+            }
+
+            #slicerMenu .topbar-btn {
+                background: transparent;
+            }
+
+            #slicerMenu .topbar-btn:hover,
+            #slicerMenu .topbar-btn:focus-visible {
+                background: var(--bg-btn-hover);
+            }
+
             #topbar a {
                 display: flex;
                 align-items: center;
@@ -470,6 +505,14 @@
             <button id="loadFileBtn" class="topbar-btn"><i class="bi bi-box-arrow-in-down"></i> <span data-i18n="topbar.load">Load STL</span></button>
             <input type="file" id="fileInput" accept=".stl" style="display: none" />
             <button id="exportBtn" class="topbar-btn" disabled><i class="bi bi-box-arrow-down"></i> <span data-i18n="topbar.export">Export STL</span></button>
+            <div id="slicerPicker">
+                <button id="exportSlicerBtn" class="topbar-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="slicerMenu" title="Uploads the model to Prusa's servers (link lasts 30 minutes), then opens it in your slicer" data-i18n-title="topbar.exportSlicerTitle" disabled><i class="bi bi-printer"></i> <span data-i18n="topbar.exportSlicer">Export to slicer</span> <i class="bi bi-chevron-down"></i></button>
+                <div id="slicerMenu" role="menu" aria-labelledby="exportSlicerBtn" hidden>
+                    <button class="topbar-btn" role="menuitem" data-slicer="prusaslicer">PrusaSlicer</button>
+                    <button class="topbar-btn" role="menuitem" data-slicer="orcaslicer">OrcaSlicer</button>
+                    <button class="topbar-btn" role="menuitem" data-slicer="preform">PreForm</button>
+                </div>
+            </div>
             <button id="exportSettingsBtn" class="topbar-btn" disabled><i class="bi bi-balloon"></i> <span data-i18n="topbar.exportSettings">Export Settings</span></button>
             <button id="importSettingsBtn" class="topbar-btn"><i class="bi bi-filetype-json"></i> <span data-i18n="topbar.importSettings">Import Settings</span></button>
             <input type="file" id="importSettingsInput" accept=".json,application/json" style="display: none" />
