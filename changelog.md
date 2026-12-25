@@ -3,6 +3,8 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+
+## [0.9.2] - 2026-12-25
 ### Added
 - *Export to slicer* menu in the top bar, between *Export STL* and *Export Settings*. It opens the deformed model in PrusaSlicer, OrcaSlicer or PreForm (3.66 or later). The model is uploaded to Prusa's servers, which give the slicer a link that lasts 30 minutes; nothing is uploaded unless a slicer is chosen. The limit is 100 MB. PreForm is not offered on Linux, and the button is hidden on phones and tablets.
 - Interface languages: English, Spanish, Simplified Chinese, German, French, Japanese and Korean. A dropdown with a translate icon sits in the top bar, left of the theme toggle. English is the default; the choice is saved in the browser and restored on the next visit.
@@ -10,6 +12,15 @@ All notable changes to this project will be documented in this file.
 - Technical terms (deformation and parameter names) are translated only where the term was found in an established localized source, mainly Blender's official translations and manual, and Wikipedia. Terms with no source, or an ambiguous one, stay in English, as do proper names such as IDW Shepard, Perlin and Menger Sponge. `i18n.js` lists the sources and the terms kept in English.
 - `i18n.js`: the translation dictionaries and the code that applies them. It needs no library and makes no network requests.
 - 33 tests: every language has the same keys and placeholders as English, every key used in `index.html` exists, and switching language translates both the markup and the runtime messages.
+- 18 tests for the slicer menu, covering the menu itself, the links it builds, the failure cases and the systems it is offered on. Uploads are mocked. The suite now has 616 tests.
+- Cloudflare Web Analytics on the app page.
+- ESLint, run with `npm run lint` and by a Lint workflow that fails on any error.
+
+### Changed
+- The documentation is built with Zensical instead of Quarto, from `docs/index.md`. A workflow spellchecks it, builds it in strict mode and publishes it with the app to the `gh-pages` branch. The generated `_site/` folder is no longer kept in the repository.
+
+### Security
+- Updated Vite from 8.3.5 to 8.4.5, which fixes a critical remote code execution flaw in its development server (CVE-2026-140097), and updated cross-spawn, minimatch and ws. Together they clear seven Dependabot alerts (2 critical). All four are development dependencies and none is loaded by the app.
 
 ### Fixed
 - Returning to "Ready" three seconds after a successful load or deformation depended on the English word "successfully" in the message. It now uses an explicit flag, so it works in any language.

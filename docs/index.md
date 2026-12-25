@@ -5,7 +5,7 @@ hide:
 
 # STLShaper 
 
-*Version: 0.9.1*
+*Version: 0.9.2*
 
 ![A Sine Falcon Millennium](img/MF_ripple_deformed.png){ width="800" }
 
@@ -221,6 +221,12 @@ Exports name themselves after the whole recipe, so a noise-then-twist chain save
 -   Some STLs may require normal regeneration to avoid black/incorrect shading (handled in recent builds).
 
 ## Changelog
+
+### 0.9.2 (2026-12-25)
+
+-   Added an Export to slicer menu that opens the deformed model in PrusaSlicer, OrcaSlicer or PreForm, by way of a temporary upload to Prusa's servers
+-   Added interface languages: English, Spanish, Simplified Chinese, German, French, Japanese and Korean
+-   Fixed the return to "Ready" after a load or deformation, which depended on the English status text
 
 ### 0.9.1 (2026-11-01)
 
